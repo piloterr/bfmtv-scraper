@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="BFM Économie Scraper API by Piloterr – scrape BFM Économie data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=bfmtv-scraper"><img src="images/banner.png" alt="BFM Économie Scraper API by Piloterr – scrape BFM Économie data as JSON" width="100%"></a>
 </p>
 
 # BFM Économie Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=bfmtv-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr BFM Économie Scraper API** lets you extract public data from BFM Économie as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **BFM Économie Article API** — Read one BFM Économie story: headline, byline, timestamps, and paragraphs.
-- **BFM Économie Search API** — List BFM Économie stories from the front page or a keyword.
+- **BFM Économie Article API** — Read a French business news story from BFM Économie by URL: title, summary, author, dates, image and text, to monitor the French economy.
+- **BFM Économie Search API** — List French business news titles and URLs from BFM Économie (bfmtv.com), by page or filtered on a word, to follow the French economy.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [BFM Économie Article API](#bfm-économie-article-api) | `/v2/bfmtv/article` | 100 | Read one BFM Économie story |
-| [BFM Économie Search API](#bfm-économie-search-api) | `/v2/bfmtv/search` | 100 | List BFM Économie stories from the front page or a keyword. |
+| [BFM Économie Article API](#bfm-économie-article-api) | `/v2/bfmtv/article` | 100 | Read a French business news story from BFM Économie by URL |
+| [BFM Économie Search API](#bfm-économie-search-api) | `/v2/bfmtv/search` | 100 | List French business news titles and URLs from BFM Économie (bfmtv.com), by page or filtered on a word, to follow the French economy. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=bfmtv-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## BFM Économie Article API
 
-Read one BFM Économie story: headline, byline, timestamps, and paragraphs.
+Read a French business news story from BFM Économie by URL: title, summary, author, dates, image and text, to monitor the French economy.
 
 `GET | POST https://api.piloterr.com/v2/bfmtv/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one BFM Économie story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | BFM Économie article URL. |
+| `query` | string | ✅ | Full URL of a story on bfmtv.com, or its path starting with a slash, such as a url value returned by BFM Économie Search. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/bfmtv/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.bfmtv.com/economie/economie-social/david-lisnard-voudrait-il-privatiser-la-secu-il-faut-fouiller-dans-son-site-de-campagne-pour-decouvrir-ce-qu-il-veut-faire-s-inspirer-du-modele-neerlandais_AV-202612040106.html",
+        "query": "https://www.bfmtv.com/economie/economie-social/le-prix-du-paracetamol-made-in-france-sera-revalorise-de-6-centimes-le-gouvernement-annonce-que-les-premieres-boites-de-medicaments-arriveront-des-juillet-dans-les-pharmacies_AD-202612280184.html",
     },
     timeout=120,
 )
@@ -87,12 +87,13 @@ type BfmconomieArticle = {
   authors?: string[];
   image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
   description?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.bfmtv.com/economie/economie-social/david-lisnard-voudrait-il-privatiser-la-secu-il-faut-fouiller-dans-son-site-de-campagne-pour-decouvrir-ce-qu-il-veut-faire-s-inspirer-du-modele-neerlandais_AV-202612040106.html",
+  "query": "https://www.bfmtv.com/economie/economie-social/le-prix-du-paracetamol-made-in-france-sera-revalorise-de-6-centimes-le-gouvernement-annonce-que-les-premieres-boites-de-medicaments-arriveront-des-juillet-dans-les-pharmacies_AD-202612280184.html",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/bfmtv/article?${params}`, {
@@ -113,7 +114,7 @@ POST https://api.piloterr.com/v2/bfmtv/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.bfmtv.com/economie/economie-social/david-lisnard-voudrait-il-privatiser-la-secu-il-faut-fouiller-dans-son-site-de-campagne-pour-decouvrir-ce-qu-il-veut-faire-s-inspirer-du-modele-neerlandais_AV-202612040106.html"}
+{"query": "https://www.bfmtv.com/economie/economie-social/le-prix-du-paracetamol-made-in-france-sera-revalorise-de-6-centimes-le-gouvernement-annonce-que-les-premieres-boites-de-medicaments-arriveront-des-juillet-dans-les-pharmacies_AD-202612280184.html"}
 ```
 </details>
 
@@ -123,18 +124,18 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.bfmtv.com/economie/economie-social/david-lisnard-voudrait-il-privatiser-la-secu-il-faut-fouiller-dans-son-site-de-campagne-po…",
-  "title": "David Lisnard voudrait-il privatiser la Sécu? Il faut fouiller dans son site de campagne pour découvrir ce...",
+  "url": "https://www.bfmtv.com/economie/economie-social/le-prix-du-paracetamol-made-in-france-sera-revalorise-de-6-centimes-le-gouvernement-annonc…",
+  "title": "Le prix du paracétamol \"Made in France\" sera revalorisé de 6 centimes: le gouvernement annonce que les...",
   "authors": [
     "example"
   ],
-  "image_url": "https://io-fsly-bfmtv.cdn.nextradiotv.com/3QnOPmE45FIIqc0vWnWIgLE9K5A=/0x40:768x472/768x0/images/Le-maire-de-Cannes-et-candidat-a-la-pres…",
+  "image_url": "https://io-fsly-bfmtv.cdn.nextradiotv.com/8VSRzUgKUHoE6a_eW9F_ylJKe9s=/0x6:1232x699/1232x0/images/-316127.jpg",
   "paragraphs": [
-    "Et si l'on privatisait le financement des soins comme aux Pays-Bas? Voilà une idée qui trotte dans la tête de David Lisnard, candidat du …",
-    "Pourtant, pour trouver mention de cette proposition, il faut bien chercher... Elle ne figure pas dans les 12 pages du \"livret santé\" du p…"
+    "En contrepartie, \"une baisse de 5 centimes\" d'euros sera appliquée aux industriels qui n'utilisent pas le principe actif fabriqué en Fran…"
   ],
-  "description": "S'il n'a pas encore dévoilé son programme définitif et ferme, le candidat à l'élection présidentielle David Lisnard prône la mise en conc…",
-  "published_at": "2026-12-04T06:11:26+01:00"
+  "updated_at": "2026-12-28T09:49:32+01:00",
+  "description": "Un accord a été finalisé vendredi dernier entre l'État, le chimiste Seqens et les laboratoires Opella et Upsa, qui \"s'engagent à acheter …",
+  "published_at": "2026-12-28T09:49:32+01:00"
 }
 ```
 
@@ -142,17 +143,18 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `image_url` | string |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
-| `published_at` | string |  |
+| `url` | string | URL of the story that was read. |
+| `title` | string | Headline in French, cut short with three dots when the page shortens it. |
+| `authors` | string[] | Author names or initials as signed on the page. |
+| `image_url` | string | Address of the lead image. |
+| `paragraphs` | string[] | Body text in reading order, one string per paragraph. |
+| `updated_at` | string | Date and time of the last modification, ISO 8601 with time zone. |
+| `description` | string | Summary of the story, which can also be cut short. |
+| `published_at` | string | Publication date and time, ISO 8601 with time zone. |
 
 ## BFM Économie Search API
 
-List BFM Économie stories from the front page or a keyword.
+List French business news titles and URLs from BFM Économie (bfmtv.com), by page or filtered on a word, to follow the French economy.
 
 `GET | POST https://api.piloterr.com/v2/bfmtv/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -160,8 +162,8 @@ List BFM Économie stories from the front page or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a BFM Économie URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | A word that filters titles on the BFM Économie front page, or the URL of a page on bfmtv.com. Empty reads the front page. |
+| `page` | number | — | Page of 20 results, starting at 1. |
 
 ### Python example
 
@@ -174,7 +176,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/bfmtv/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.bfmtv.com/economie/",
+        "query": "France",
     },
     timeout=120,
 )
@@ -203,7 +205,7 @@ type BfmconomieSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.bfmtv.com/economie/",
+  "query": "France",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/bfmtv/search?${params}`, {
@@ -224,7 +226,7 @@ POST https://api.piloterr.com/v2/bfmtv/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.bfmtv.com/economie/"}
+{"query": "France"}
 ```
 </details>
 
@@ -236,14 +238,19 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.bfmtv.com/economie/economie-social/david-lisnard-voudrait-il-privatiser-la-secu-il-faut-fouiller-dans-son-site-de-campagne-po…",
-      "title": "David Lisnard voudrait-il privatiser la Sécu? Il faut fouiller dans son site de campagne pour découvrir ce...",
-      "image_url": "https://io-fsly-bfmtv.cdn.nextradiotv.com/3QnOPmE45FIIqc0vWnWIgLE9K5A=/0x40:768x472/768x0/images/Le-maire-de-Cannes-et-candidat-a-la-pres…"
+      "url": "https://www.bfmtv.com/economie/entreprises/cette-pme-nordiste-debite-3-5-millions-de-truffes-au-chocolat-par-jour-et-exporte-dans-le-mond…",
+      "title": "Cette PME nordiste débite 3,5 millions de truffes au chocolat par jour et exporte dans le monde entier: on a visité l'usine du \"leader mo…",
+      "image_url": "https://io-fsly-bfmtv.cdn.nextradiotv.com/l9Fj8uAd4_ymwGdeDFOUPDYdiIo=/0x192:2048x1344/120x0/images/Chocmod-2397978.jpg"
+    },
+    {
+      "url": "https://www.bfmtv.com/economie/international/un-milei-2-0-en-amerique-latine-le-president-colombien-veut-reduire-de-40-le-cout-de-la-bure…",
+      "title": "Un Milei 2.0 en Amérique latine? Le président colombien veut réduire de 40% le coût de la bureaucratie et la transformer grâce à l'IA",
+      "image_url": "https://io-fsly-bfmtv.cdn.nextradiotv.com/3-wM4D2mLR9ljk52s89M6Vmhh88=/0x106:2048x1258/400x0/images/Abelardo-de-la-Espriella-est-devenu-c…"
     }
   ],
   "pagination": {
     "next": null,
-    "page": 1,
+    "page": 2,
     "per_page": 20,
     "total_pages": 2,
     "total_results": 40
@@ -255,11 +262,11 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Entries found, each with a title and a url, plus image_url when the page shows an image. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
 | `results[].image_url` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (number of results returned), total_results, total_pages and next (null). |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -293,7 +300,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — BFM Économie plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — BFM Économie plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=bfmtv-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -309,11 +316,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/bfmtv/article` **100**, `/v2/bfmtv/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/bfmtv/article` **100**, `/v2/bfmtv/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=bfmtv-scraper) for plans.
 
 ### What data does the BFM Économie API return?
 
-Each endpoint returns structured JSON: **BFM Économie Article** — `url`, `title`, `authors`, `image_url`, `paragraphs`, `description`; **BFM Économie Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
+Each endpoint returns structured JSON: **BFM Économie Article** — `url`, `title`, `authors`, `image_url`, `paragraphs`, `updated_at`; **BFM Économie Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
 
 ### How do I paginate BFM Économie results?
 
@@ -352,20 +359,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=bfmtv-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=bfmtv-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=bfmtv-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=bfmtv-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>BFM Économie is a trademark of its respective owner. This repository is not affiliated with or endorsed by BFM Économie. Examples are released under the MIT license.</sub>
